@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: hexagonal/Dockerfile
+    env_file:
+      - .env.example
+    environment:
+      REPO_ADAPTER: ${REPO_ADAPTER:-db}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-shop}
+      DB_USER: ${DB_USER:-shop}
+      DB_PASS: ${DB_PASS:-shop}
+      CSV_PATH: ${CSV_PATH:-/data/orders.csv}
+    ports:
+      - "8081:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - hexagonal-csv-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-shop}
+      POSTGRES_USER: ${DB_USER:-shop}
+      POSTGRES_PASSWORD: ${DB_PASS:-shop}
+    ports:
+      - "5433:5432"
+    volumes:
+      - hexagonal-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-shop} -d ${DB_NAME:-shop}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hexagonal-db-data:
+  hexagonal-csv-data:
+

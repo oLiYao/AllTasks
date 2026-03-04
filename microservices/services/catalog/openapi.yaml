@@ -1,0 +1,23 @@
+openapi: 3.0.0
+info:
+  title: Catalog Service
+  version: "1.0.0"
+paths:
+  /items:
+    get:
+      summary: List catalog items
+      responses:
+        "200":
+          description: List of items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+
